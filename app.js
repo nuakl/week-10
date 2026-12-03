@@ -6,11 +6,46 @@
     phase: 'kala_circadian_phase_v1',
     burnLogs: 'kala_burn_logs_v1',
     orders: 'kala_orders_v1',
+    wishlist: 'kala_wishlist_v1',
+    reviews: 'kala_reviews_v1',
   };
 
   var FREE_SHIPPING_THRESHOLD = 500000;
-  var BASE_SHIPPING_FEE = 25000;
   var CUSTOM_BASE_PRICE = 295000;
+  var GIFT_WRAP_PRICE = 15000;
+
+  var VOUCHERS = {
+    KALA10: { code: 'KALA10', type: 'percent', value: 10, minSubtotal: 0, label: 'Diskon 10%' },
+    FAJAR25: { code: 'FAJAR25', type: 'flat', value: 25000, minSubtotal: 300000, label: 'Potongan Rp 25.000' },
+    GRATISONGKIR: { code: 'GRATISONGKIR', type: 'freeship', value: 0, minSubtotal: 0, label: 'Gratis Ongkir Reguler/Hemat' },
+  };
+
+  var COURIERS = [
+    { id: 'reguler', name: 'JNE / J&T Reguler', eta: 'Estimasi 2–3 hari kerja', price: 25000, freeEligible: true },
+    { id: 'hemat', name: 'SiCepat Halu Hemat', eta: 'Estimasi 3–5 hari kerja', price: 15000, freeEligible: true },
+    { id: 'instan', name: 'Kurir Instan (Jabodetabek)', eta: 'Tiba di hari yang sama (3–5 jam)', price: 45000, freeEligible: false },
+  ];
+
+  var VA_BANKS = [
+    { id: 'bca', name: 'BCA Virtual Account', prefix: '3901' },
+    { id: 'mandiri', name: 'Mandiri Virtual Account', prefix: '8950' },
+    { id: 'bni', name: 'BNI Virtual Account', prefix: '8241' },
+    { id: 'bri', name: 'BRI Virtual Account (BRIVA)', prefix: '8881' },
+  ];
+
+  var EWALLETS = [
+    { id: 'gopay', name: 'GoPay' },
+    { id: 'ovo', name: 'OVO' },
+    { id: 'dana', name: 'DANA' },
+    { id: 'shopeepay', name: 'ShopeePay' },
+  ];
+
+  var TRACK_STAGES = [
+    'Pesanan Diterima',
+    'Dituang & Dikemas',
+    'Dalam Pengiriman',
+    'Terkirim',
+  ];
 
   var CIRCADIAN_PHASES = [
     {
@@ -355,44 +390,14 @@
   ];
 
   var VESSEL_OPTIONS = [
-    {
-      id: 'keramik',
-      name: 'Keramik Tanah Liat',
-      finish: 'Matte Pasir Alabaster',
-      extraPrice: 0,
-      image: './images/vessel-keramik.jpg',
-    },
-    {
-      id: 'obsidian',
-      name: 'Kaca Obsidian Tebal',
-      finish: 'Semi-Transparan Gelap',
-      extraPrice: 45000,
-      image: './images/vessel-obsidian.jpg',
-    },
-    {
-      id: 'travertine',
-      name: 'Batu Travertine Pahat',
-      finish: 'Batu Alam Berpori',
-      extraPrice: 85000,
-      image: './images/vessel-travertine.jpg',
-    },
+    { id: 'keramik', name: 'Keramik Tanah Liat', finish: 'Matte Pasir Alabaster', extraPrice: 0, image: './images/vessel-keramik.jpg' },
+    { id: 'obsidian', name: 'Kaca Obsidian Tebal', finish: 'Semi-Transparan Gelap', extraPrice: 45000, image: './images/vessel-obsidian.jpg' },
+    { id: 'travertine', name: 'Batu Travertine Pahat', finish: 'Batu Alam Berpori', extraPrice: 85000, image: './images/vessel-travertine.jpg' },
   ];
 
   var WICK_OPTIONS = [
-    {
-      id: 'kapas',
-      name: 'Kapas Kepang Organik',
-      detail: 'Nyala tenang tanpa suara, kolam lilin merata.',
-      extraPrice: 0,
-      burnCharacter: 'Pembakaran Hening · 48 Jam (220g)',
-    },
-    {
-      id: 'kayu',
-      name: 'Kayu Cendana Retak Halus',
-      detail: 'Menghasilkan suara derak api kayu lembut.',
-      extraPrice: 25000,
-      burnCharacter: 'Derak Akustik · 45 Jam (220g)',
-    },
+    { id: 'kapas', name: 'Kapas Kepang Organik', detail: 'Nyala tenang tanpa suara, kolam lilin merata.', extraPrice: 0, burnCharacter: 'Pembakaran Hening · 48 Jam (220g)' },
+    { id: 'kayu', name: 'Kayu Cendana Retak Halus', detail: 'Menghasilkan suara derak api kayu lembut.', extraPrice: 25000, burnCharacter: 'Derak Akustik · 45 Jam (220g)' },
   ];
 
   var BOTANICAL_OILS = [
@@ -460,13 +465,61 @@
     { key: 'ritual-atelier', category: 'Jurnal Bakar & Atelier', title: 'Proses Tuang Manual Atelier', ratio: '4:3', file: 'images/ritual-atelier.jpg', prompt: 'Documentary editorial photo inside an artisanal fragrance studio showing molten natural beeswax being poured from a brushed steel pitcher into minimalist stoneware candle jars on a stone workbench, natural window light, 8k.' },
   ];
 
+  var DEFAULT_REVIEWS = {
+    'kl-01': [
+      { author: 'Nadira P.', stars: 5, text: 'Bergamot dan teh putihnya sangat bersih untuk dinyalakan pukul tujuh pagi di ruang kerja.', date: '04 Nov 2026' },
+      { author: 'Raka W.', stars: 5, text: 'Tidak ada bau asap sama sekali waktu dipadamkan, wadah keramiknya juga kokoh.', date: '29 Okt 2026' },
+    ],
+    'kl-04': [
+      { author: 'Sinta M.', stars: 5, text: 'Aroma kertas dan cedar bikin ruang belajar terasa sangat tenang tanpa aroma manis.', date: '02 Nov 2026' },
+    ],
+    'kl-10': [
+      { author: 'Dimas H.', stars: 5, text: 'Sumbu kayunya mengeluarkan bunyi retak halus seperti perapian kecil, cocok sebelum tidur.', date: '06 Nov 2026' },
+    ],
+  };
+
+  var DEFAULT_ORDERS = [
+    {
+      orderNumber: '#KL-1024',
+      createdAt: '10 Nov 2026, 14:20',
+      customerName: 'Raka Wijaya',
+      email: 'raka.wijaya@contoh.id',
+      phone: '0812-8840-1120',
+      address: 'Jl. Senopati No. 42, Kebayoran Baru, Jakarta Selatan',
+      postalCode: '12190',
+      courierName: 'JNE / J&T Reguler',
+      courierEta: 'Estimasi 2–3 hari kerja',
+      giftWrap: true,
+      giftNote: 'Semoga ruang kerja terasa lebih tenang setiap pagi.',
+      paymentMethod: 'qris',
+      paymentLabel: 'QRIS Dinamis (QR991024)',
+      paymentStatus: 'Lunas',
+      stageIndex: 2,
+      items: [
+        { title: 'Embun Fajar', variantLabel: '180g · Fajar', unitPrice: 285000, quantity: 1 },
+        { title: 'Hening Malam', variantLabel: '180g · Malam', unitPrice: 365000, quantity: 1 },
+      ],
+      subtotal: 650000,
+      discount: 65000,
+      voucherCode: 'KALA10',
+      giftWrapFee: 15000,
+      shippingFee: 0,
+      total: 600000,
+    },
+  ];
+
   // Application State
   var state = {
     activePhase: loadStorage(STORAGE_KEYS.phase, 'fajar'),
     filterPhase: 'all',
     filterFamily: 'all',
+    onlyWishlist: false,
+    sortBy: 'featured',
     searchQuery: '',
+    wishlist: loadStorage(STORAGE_KEYS.wishlist, []),
+    reviews: loadStorage(STORAGE_KEYS.reviews, DEFAULT_REVIEWS),
     cart: loadStorage(STORAGE_KEYS.cart, []),
+    orders: loadStorage(STORAGE_KEYS.orders, DEFAULT_ORDERS),
     burnLogs: loadStorage(STORAGE_KEYS.burnLogs, [
       {
         id: 'log-seed-1',
@@ -488,9 +541,33 @@
       concentration: 'seimbang',
       engravingText: 'RUANG TENANG',
     },
-    cartStep: 'cart', // 'cart' | 'checkout' | 'confirmed'
+    voucherCode: '',
+    voucherFeedback: '',
+    voucherOk: false,
+    cartStep: 'cart', // 'cart' | 'shipping' | 'payment' | 'confirmed'
+    shipping: {
+      name: '',
+      email: '',
+      phone: '',
+      city: '',
+      address: '',
+      postalCode: '',
+      courierId: 'reguler',
+      giftWrap: false,
+      giftNote: '',
+    },
+    payment: {
+      method: 'qris', // 'qris' | 'va' | 'ewallet' | 'cod'
+      bankId: 'bca',
+      ewalletId: 'gopay',
+      ewalletPhone: '',
+      qrisSecondsLeft: 900,
+      qrisRef: '',
+    },
+    qrisTimerId: null,
     confirmedOrder: null,
     checkoutError: '',
+    orderSearch: '',
     assetCategory: 'Semua',
     toastTimer: null,
   };
@@ -512,7 +589,7 @@
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch (e) {
-      // ignore storage errors
+      // ignore storage failure
     }
   }
 
@@ -548,13 +625,110 @@
 
   function showToast(message) {
     var toast = document.getElementById('toast');
-    var toastText = document.getElementById('toast-text');
-    toastText.textContent = message;
+    document.getElementById('toast-text').textContent = message;
     toast.classList.remove('hidden');
     clearTimeout(state.toastTimer);
     state.toastTimer = setTimeout(function () {
       toast.classList.add('hidden');
     }, 3000);
+  }
+
+  function getCandleRating(candleId) {
+    var list = state.reviews[candleId] || [];
+    if (list.length === 0) return { avg: 4.9, count: 0 };
+    var sum = list.reduce(function (s, r) { return s + Number(r.stars || 5); }, 0);
+    return { avg: Number((sum / list.length).toFixed(1)), count: list.length };
+  }
+
+  function toggleWishlist(candleId) {
+    var idx = state.wishlist.indexOf(candleId);
+    if (idx === -1) {
+      state.wishlist.push(candleId);
+      showToast('Varian disimpan ke daftar Favorit.');
+    } else {
+      state.wishlist.splice(idx, 1);
+      showToast('Varian dihapus dari daftar Favorit.');
+    }
+    saveStorage(STORAGE_KEYS.wishlist, state.wishlist);
+    renderCollectionFilters();
+    renderCollectionGrid();
+    if (state.pdpCandleId === candleId) renderPdpModal();
+  }
+
+  // Deterministic SVG QRIS generator (clean scannable-style matrix for display)
+  function buildQrisSvg(seedText) {
+    var size = 21;
+    var hash = 0;
+    for (var i = 0; i < seedText.length; i++) {
+      hash = ((hash << 5) - hash + seedText.charCodeAt(i)) | 0;
+    }
+
+    function isFinder(r, c) {
+      return (
+        (r < 7 && c < 7) ||
+        (r < 7 && c >= size - 7) ||
+        (r >= size - 7 && c < 7)
+      );
+    }
+
+    function finderFilled(r, c) {
+      var lr = r >= size - 7 ? r - (size - 7) : r;
+      var lc = c >= size - 7 ? c - (size - 7) : c;
+      if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
+      if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return true;
+      return false;
+    }
+
+    var rects = '';
+    for (var r = 0; r < size; r++) {
+      for (var c = 0; c < size; c++) {
+        var filled = false;
+        if (isFinder(r, c)) {
+          filled = finderFilled(r, c);
+        } else {
+          var v = Math.abs(Math.sin((r + 1) * 12.9898 + (c + 1) * 78.233 + hash) * 43758.5453);
+          filled = (v - Math.floor(v)) > 0.48;
+        }
+        if (filled) {
+          rects += '<rect x="' + (c * 8 + 8) + '" y="' + (r * 8 + 8) + '" width="8" height="8" fill="#111210" />';
+        }
+      }
+    }
+    var viewSize = size * 8 + 16;
+    return '<svg width="176" height="176" viewBox="0 0 ' + viewSize + ' ' + viewSize + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kode QRIS Pembayaran KALA"><rect width="100%" height="100%" fill="#FFFFFF" />' + rects + '</svg>';
+  }
+
+  // Totals calculator for Cart & Checkout
+  function calculateCartTotals() {
+    var subtotal = state.cart.reduce(function (s, i) { return s + i.unitPrice * i.quantity; }, 0);
+    var voucher = VOUCHERS[state.voucherCode] || null;
+    var discount = 0;
+    if (voucher && subtotal >= voucher.minSubtotal) {
+      if (voucher.type === 'percent') {
+        discount = Math.round((subtotal * voucher.value) / 100);
+      } else if (voucher.type === 'flat') {
+        discount = voucher.value;
+      }
+    }
+
+    var courier = COURIERS.find(function (c) { return c.id === state.shipping.courierId; }) || COURIERS[0];
+    var qualifiesFree =
+      state.cart.length > 0 &&
+      courier.freeEligible &&
+      (subtotal >= FREE_SHIPPING_THRESHOLD || (voucher && voucher.type === 'freeship'));
+    var shippingFee = state.cart.length === 0 ? 0 : qualifiesFree ? 0 : courier.price;
+    var giftWrapFee = state.cart.length > 0 && state.shipping.giftWrap ? GIFT_WRAP_PRICE : 0;
+    var total = Math.max(0, subtotal - discount + shippingFee + giftWrapFee);
+
+    return {
+      subtotal: subtotal,
+      discount: discount,
+      voucher: voucher,
+      courier: courier,
+      shippingFee: shippingFee,
+      giftWrapFee: giftWrapFee,
+      total: total,
+    };
   }
 
   // 1. CIRCADIAN HERO
@@ -613,7 +787,7 @@
     };
   }
 
-  // 2. COLLECTION GRID & FILTERS
+  // 2. COLLECTION GRID, FILTERS & WISHLIST
   function renderCollectionFilters() {
     var phaseFilters = [
       { id: 'all', label: 'Semua Waktu' },
@@ -650,19 +824,28 @@
     famBox.innerHTML =
       '<span class="meta-text">Keluarga:</span>' +
       familyFilters.map(function (f) {
-        var active = state.filterFamily === f.id;
+        var active = !state.onlyWishlist && state.filterFamily === f.id;
         return (
           '<button type="button" class="chip-btn ' + (active ? 'active' : '') + '" data-filter-family="' + f.id + '">' +
           f.label +
           '</button>'
         );
-      }).join('');
-    famBox.querySelectorAll('button').forEach(function (btn) {
+      }).join('') +
+      '<button type="button" class="chip-btn ' + (state.onlyWishlist ? 'active' : '') + '" id="filter-wishlist-btn">Favorit (' + state.wishlist.length + ')</button>';
+
+    famBox.querySelectorAll('[data-filter-family]').forEach(function (btn) {
       btn.addEventListener('click', function () {
+        state.onlyWishlist = false;
         state.filterFamily = btn.dataset.filterFamily;
         renderCollectionFilters();
         renderCollectionGrid();
       });
+    });
+
+    document.getElementById('filter-wishlist-btn').addEventListener('click', function () {
+      state.onlyWishlist = !state.onlyWishlist;
+      renderCollectionFilters();
+      renderCollectionGrid();
     });
   }
 
@@ -671,6 +854,7 @@
     var filtered = CANDLE_CATALOG.filter(function (item) {
       var mPhase = state.filterPhase === 'all' || item.circadianPhase === state.filterPhase;
       var mFam = state.filterFamily === 'all' || item.scentFamily === state.filterFamily;
+      var mWish = !state.onlyWishlist || state.wishlist.indexOf(item.id) !== -1;
       var mQuery =
         !q ||
         item.name.toLowerCase().indexOf(q) !== -1 ||
@@ -678,8 +862,16 @@
         item.notes.top.toLowerCase().indexOf(q) !== -1 ||
         item.notes.heart.toLowerCase().indexOf(q) !== -1 ||
         item.notes.base.toLowerCase().indexOf(q) !== -1;
-      return mPhase && mFam && mQuery;
+      return mPhase && mFam && mWish && mQuery;
     });
+
+    if (state.sortBy === 'price-asc') {
+      filtered.sort(function (a, b) { return a.price180g - b.price180g; });
+    } else if (state.sortBy === 'price-desc') {
+      filtered.sort(function (a, b) { return b.price180g - a.price180g; });
+    } else if (state.sortBy === 'rating-desc') {
+      filtered.sort(function (a, b) { return getCandleRating(b.id).avg - getCandleRating(a.id).avg; });
+    }
 
     var grid = document.getElementById('collection-grid');
     var empty = document.getElementById('collection-empty');
@@ -692,14 +884,21 @@
 
     empty.classList.add('hidden');
     grid.innerHTML = filtered.map(function (c) {
+      var isSaved = state.wishlist.indexOf(c.id) !== -1;
+      var rating = getCandleRating(c.id);
       return (
         '<article class="product-card">' +
-          '<button type="button" class="product-img-btn" data-open-pdp="' + c.id + '">' +
-            '<img src="' + c.image + '" alt="' + escapeHtml(c.name) + '" loading="lazy" referrerpolicy="no-referrer" />' +
-          '</button>' +
+          '<div class="product-media-wrap">' +
+            '<button type="button" class="product-img-btn" data-open-pdp="' + c.id + '">' +
+              '<img src="' + c.image + '" alt="' + escapeHtml(c.name) + '" loading="lazy" referrerpolicy="no-referrer" />' +
+            '</button>' +
+            '<button type="button" class="wishlist-card-btn ' + (isSaved ? 'saved' : '') + '" data-toggle-wish="' + c.id + '" aria-label="' + (isSaved ? 'Hapus dari favorit' : 'Simpan ke favorit') + '">' +
+              (isSaved ? '♥' : '♡') +
+            '</button>' +
+          '</div>' +
           '<div class="product-card-body">' +
             '<div class="card-meta-row">' +
-              '<span>' + escapeHtml(c.phaseLabel) + ' · ' + escapeHtml(c.familyLabel) + ' · <span class="mono-tabular">' + c.burnHours180g + 'j</span></span>' +
+              '<span>' + escapeHtml(c.phaseLabel) + ' · ' + escapeHtml(c.familyLabel) + ' · <span class="mono-tabular">' + c.burnHours180g + 'j</span> · ★ <span class="mono-tabular">' + rating.avg + '</span></span>' +
               (c.editorialTag ? '<span class="card-tag-text">' + escapeHtml(c.editorialTag) + '</span>' : '') +
             '</div>' +
             '<div class="card-title-row">' +
@@ -728,10 +927,16 @@
       });
     });
 
+    grid.querySelectorAll('[data-toggle-wish]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        toggleWishlist(el.dataset.toggleWish);
+      });
+    });
+
     attachFallbackImages(grid);
   }
 
-  // 3. PRODUCT DETAIL MODAL & 4-HOUR BURN SCRUBBER
+  // 3. PRODUCT DETAIL MODAL, 4-HOUR BURN SCRUBBER & REVIEWS
   function openPdpModal(candleId) {
     state.pdpCandleId = candleId;
     state.pdpWeight = '180g';
@@ -761,12 +966,19 @@
 
     var activePrice = state.pdpWeight === '180g' ? c.price180g : c.price320g;
     var activeHours = state.pdpWeight === '180g' ? c.burnHours180g : c.burnHours320g;
+    var isSaved = state.wishlist.indexOf(c.id) !== -1;
 
     document.getElementById('pdp-phase-meta').textContent = c.phaseLabel + ' (' + c.recommendedHours + ') · ' + c.familyLabel;
     document.getElementById('pdp-title').textContent = c.name;
     document.getElementById('pdp-price').textContent = formatIDR(activePrice);
     document.getElementById('pdp-subtitle').textContent = c.subtitle;
-    document.getElementById('pdp-stock-label').textContent = '● Tersedia · Siap Kirim (' + activeHours + ' Jam Bakar)';
+    document.getElementById('pdp-stock-label').textContent = 'Tersedia · Siap Kirim (' + activeHours + ' Jam Bakar)';
+
+    var wishBtn = document.getElementById('pdp-wishlist-btn');
+    wishBtn.textContent = isSaved ? '♥ Tersimpan' : '♡ Simpan';
+    wishBtn.onclick = function () {
+      toggleWishlist(c.id);
+    };
 
     var variantsBox = document.getElementById('pdp-variants');
     variantsBox.innerHTML = ['180g', '320g'].map(function (w) {
@@ -788,7 +1000,7 @@
       });
     });
 
-    document.getElementById('pdp-add-btn').textContent = 'Tambah ' + state.pdpWeight + ' ke Tas Belanja';
+    document.getElementById('pdp-add-btn').textContent = 'Tambah ' + state.pdpWeight + ' ke Tas';
     document.getElementById('pdp-add-btn').onclick = function () {
       addCatalogToCart(c.id, state.pdpWeight);
       closePdpModal();
@@ -802,6 +1014,55 @@
     };
 
     renderBurnScrubber(c);
+    renderPdpReviews(c.id);
+  }
+
+  function renderPdpReviews(candleId) {
+    var list = state.reviews[candleId] || [];
+    var rating = getCandleRating(candleId);
+    document.getElementById('pdp-rating-summary').textContent =
+      '★ ' + rating.avg + ' / 5.0 · ' + (list.length === 0 ? 'Belum ada ulasan tertulis' : list.length + ' Ulasan');
+
+    var listEl = document.getElementById('pdp-reviews-list');
+    if (list.length === 0) {
+      listEl.innerHTML = '<p class="meta-text">Jadilah yang pertama mengulas ketahanan dan keharuman varian ini.</p>';
+    } else {
+      listEl.innerHTML = list.map(function (r) {
+        var stars = '★★★★★'.slice(0, r.stars) + '☆☆☆☆☆'.slice(0, 5 - r.stars);
+        return (
+          '<div class="review-item">' +
+            '<div style="display:flex;justify-content:space-between;gap:8px;">' +
+              '<strong>' + escapeHtml(r.author) + ' · <span style="color:var(--accent)">' + stars + '</span></strong>' +
+              '<span class="meta-text mono-tabular">' + escapeHtml(r.date) + '</span>' +
+            '</div>' +
+            '<p class="mt-1" style="color:var(--text-muted)">' + escapeHtml(r.text) + '</p>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    document.getElementById('pdp-review-form').onsubmit = function (e) {
+      e.preventDefault();
+      var author = document.getElementById('review-author').value.trim();
+      var stars = Number(document.getElementById('review-stars').value) || 5;
+      var text = document.getElementById('review-comment').value.trim();
+      if (!author || !text) return;
+
+      var dateStr = new Date().toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      });
+      if (!state.reviews[candleId]) state.reviews[candleId] = [];
+      state.reviews[candleId].unshift({ author: author, stars: stars, text: text, date: dateStr });
+      saveStorage(STORAGE_KEYS.reviews, state.reviews);
+
+      document.getElementById('review-author').value = '';
+      document.getElementById('review-comment').value = '';
+      renderPdpReviews(candleId);
+      renderCollectionGrid();
+      showToast('Ulasan Anda telah ditambahkan.');
+    };
   }
 
   function renderBurnScrubber(c) {
@@ -847,7 +1108,7 @@
       '<div class="telemetry-box"><span class="meta-text">Catatan Fase</span><div class="mt-1">' + escapeHtml(guidance) + '</div></div>';
   }
 
-  // 4. CUSTOM CANDLE COMPOSER (3 VESSELS + 9 OILS)
+  // 4. CUSTOM CANDLE COMPOSER
   function renderComposer() {
     var vesselBox = document.getElementById('vessel-options');
     vesselBox.innerHTML = VESSEL_OPTIONS.map(function (v) {
@@ -933,7 +1194,6 @@
       });
     });
 
-    // Update Preview Card
     var vessel = VESSEL_OPTIONS.find(function (v) { return v.id === state.custom.vesselId; }) || VESSEL_OPTIONS[0];
     var wick = WICK_OPTIONS.find(function (w) { return w.id === state.custom.wickId; }) || WICK_OPTIONS[0];
     var topOil = BOTANICAL_OILS.find(function (o) { return o.id === state.custom.topOilId; }) || BOTANICAL_OILS[0];
@@ -1057,7 +1317,7 @@
     });
   }
 
-  // 6. CART & CHECKOUT DRAWER
+  // 6. FULL MULTI-STEP CART, VOUCHER, SHIPPING, QRIS/VA/EWALLET/COD & INVOICE
   function addCatalogToCart(candleId, weight) {
     var c = CANDLE_CATALOG.find(function (item) { return item.id === candleId; });
     if (!c) return;
@@ -1088,6 +1348,13 @@
     document.getElementById('header-cart-count').textContent = '(' + total + ')';
   }
 
+  function stopQrisCountdown() {
+    if (state.qrisTimerId) {
+      clearInterval(state.qrisTimerId);
+      state.qrisTimerId = null;
+    }
+  }
+
   function openCartDrawer() {
     if (state.cart.length > 0 && state.cartStep === 'confirmed') {
       state.cartStep = 'cart';
@@ -1097,31 +1364,97 @@
   }
 
   function closeCartDrawer() {
+    stopQrisCountdown();
     document.getElementById('cart-backdrop').classList.add('hidden');
   }
 
+  function finalizeOrder(paymentStatus, paymentLabel) {
+    stopQrisCountdown();
+    var totals = calculateCartTotals();
+    var orderNum = '#KL-' + Math.floor(1000 + Math.random() * 9000);
+    var nowStr = new Date().toLocaleString('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+    var order = {
+      orderNumber: orderNum,
+      createdAt: nowStr,
+      customerName: state.shipping.name,
+      email: state.shipping.email,
+      phone: state.shipping.phone,
+      address: state.shipping.address + (state.shipping.city ? ', ' + state.shipping.city : ''),
+      postalCode: state.shipping.postalCode,
+      courierName: totals.courier.name,
+      courierEta: totals.courier.eta,
+      giftWrap: state.shipping.giftWrap,
+      giftNote: state.shipping.giftNote,
+      paymentMethod: state.payment.method,
+      paymentLabel: paymentLabel,
+      paymentStatus: paymentStatus,
+      stageIndex: 0,
+      items: state.cart.slice(),
+      subtotal: totals.subtotal,
+      discount: totals.discount,
+      voucherCode: totals.voucher ? totals.voucher.code : '',
+      giftWrapFee: totals.giftWrapFee,
+      shippingFee: totals.shippingFee,
+      total: totals.total,
+    };
+
+    state.orders.unshift(order);
+    state.orders = state.orders.slice(0, 15);
+    saveStorage(STORAGE_KEYS.orders, state.orders);
+
+    state.confirmedOrder = order;
+    state.cart = [];
+    state.voucherCode = '';
+    state.voucherFeedback = '';
+    saveStorage(STORAGE_KEYS.cart, []);
+    updateCartBadge();
+    state.cartStep = 'confirmed';
+    renderCartDrawer();
+  }
+
   function renderCartDrawer() {
+    stopQrisCountdown();
     var titleEl = document.getElementById('cart-drawer-title');
+    var subEl = document.getElementById('cart-step-subtitle');
     var viewEl = document.getElementById('cart-step-view');
+    var totals = calculateCartTotals();
 
-    var subtotal = state.cart.reduce(function (s, i) { return s + i.unitPrice * i.quantity; }, 0);
-    var qualifiesFree = subtotal >= FREE_SHIPPING_THRESHOLD;
-    var shippingFee = state.cart.length === 0 || qualifiesFree ? 0 : BASE_SHIPPING_FEE;
-    var total = subtotal + shippingFee;
-
+    // STEP 1: CART + VOUCHER
     if (state.cartStep === 'cart') {
       titleEl.textContent = 'Tas Belanja';
+      subEl.textContent = state.cart.length > 0 ? 'Langkah 1 dari 3 · Ringkasan & Voucher' : '';
+
       if (state.cart.length === 0) {
+        var latestOrder = state.orders[0] || null;
         viewEl.innerHTML =
           '<div class="cart-items-scroll" style="justify-content:center;align-items:center;text-align:center;">' +
             '<p style="font-family:var(--font-display);font-size:20px;">Tas belanja Anda masih kosong.</p>' +
             '<p class="meta-text" style="max-width:28ch;">Pilih lilin dari koleksi sirkadian atau racik komposisi khusus Anda di Studio Atelier.</p>' +
+            (latestOrder ? '<button type="button" id="cart-open-latest-receipt-btn" class="btn-accent mt-4">Lihat Struk Terakhir (' + escapeHtml(latestOrder.orderNumber) + ')</button>' : '') +
+            '<button type="button" id="cart-open-orders-btn" class="btn-outline mt-2">Riwayat & Lacak Pesanan (' + state.orders.length + ')</button>' +
           '</div>';
+        if (latestOrder) {
+          document.getElementById('cart-open-latest-receipt-btn').onclick = function () {
+            closeCartDrawer();
+            openReceiptModal(latestOrder.orderNumber);
+          };
+        }
+        document.getElementById('cart-open-orders-btn').onclick = function () {
+          closeCartDrawer();
+          openOrdersModal();
+        };
         return;
       }
 
-      var remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-      var pct = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
+      var remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - totals.subtotal);
+      var pct = Math.min(100, Math.round((totals.subtotal / FREE_SHIPPING_THRESHOLD) * 100));
 
       var itemsHtml = state.cart.map(function (item) {
         return (
@@ -1150,15 +1483,23 @@
 
       viewEl.innerHTML =
         '<div class="free-ship-banner">' +
-          '<div>' + (qualifiesFree ? 'Anda berhak mendapatkan Gratis Ongkos Kirim.' : 'Tambah <strong class="mono-tabular">' + formatIDR(remaining) + '</strong> lagi untuk Gratis Ongkir.') + '</div>' +
+          '<div>' + (totals.subtotal >= FREE_SHIPPING_THRESHOLD ? 'Anda berhak mendapatkan Gratis Ongkir Reguler/Hemat.' : 'Tambah <strong class="mono-tabular">' + formatIDR(remaining) + '</strong> lagi untuk Gratis Ongkir.') + '</div>' +
           '<div class="bar-track" style="margin-top:8px;"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
         '</div>' +
         '<div class="cart-items-scroll">' + itemsHtml + '</div>' +
         '<div class="drawer-footer">' +
-          '<div class="summary-line"><span class="meta-text">Subtotal</span><span class="mono-tabular">' + formatIDR(subtotal) + '</span></div>' +
-          '<div class="summary-line"><span class="meta-text">Pengiriman Terlindungi</span><span class="mono-tabular">' + (shippingFee === 0 ? 'Gratis' : formatIDR(shippingFee)) + '</span></div>' +
-          '<div class="summary-total"><span>Total</span><span class="mono-tabular">' + formatIDR(total) + '</span></div>' +
-          '<button type="button" id="go-checkout-btn" class="btn-accent btn-full">Lanjutkan ke Pengiriman</button>' +
+          '<div class="voucher-row">' +
+            '<input id="voucher-input" type="text" class="text-input mono-tabular" value="' + escapeHtml(state.voucherCode) + '" placeholder="Kode promo (KALA10 / FAJAR25)" />' +
+            '<button type="button" id="apply-voucher-btn" class="btn-outline">' + (state.voucherCode ? 'Ganti' : 'Pakai') + '</button>' +
+          '</div>' +
+          (state.voucherFeedback
+            ? '<div class="voucher-feedback ' + (state.voucherOk ? 'ok' : 'err') + '">' + escapeHtml(state.voucherFeedback) + '</div>'
+            : '<div class="voucher-hints">Kode aktif: <code>KALA10</code> (10%), <code>FAJAR25</code> (-Rp25rb), <code>GRATISONGKIR</code></div>') +
+          '<div class="summary-line"><span class="meta-text">Subtotal</span><span class="mono-tabular">' + formatIDR(totals.subtotal) + '</span></div>' +
+          (totals.discount > 0 ? '<div class="summary-line"><span class="meta-text">Diskon Voucher (' + escapeHtml(totals.voucher.code) + ')</span><span class="mono-tabular" style="color:var(--stock)">−' + formatIDR(totals.discount) + '</span></div>' : '') +
+          '<div class="summary-line"><span class="meta-text">Estimasi Pengiriman</span><span class="mono-tabular">' + (totals.shippingFee === 0 ? 'Gratis' : formatIDR(totals.shippingFee)) + '</span></div>' +
+          '<div class="summary-total"><span>Estimasi Total</span><span class="mono-tabular">' + formatIDR(totals.total) + '</span></div>' +
+          '<button type="button" id="go-shipping-btn" class="btn-accent btn-full">Lanjutkan ke Pengiriman →</button>' +
         '</div>';
 
       viewEl.querySelectorAll('[data-remove-cart]').forEach(function (btn) {
@@ -1189,8 +1530,33 @@
         });
       });
 
-      document.getElementById('go-checkout-btn').onclick = function () {
-        state.cartStep = 'checkout';
+      document.getElementById('apply-voucher-btn').onclick = function () {
+        var code = document.getElementById('voucher-input').value.trim().toUpperCase();
+        if (!code) {
+          state.voucherCode = '';
+          state.voucherFeedback = '';
+          renderCartDrawer();
+          return;
+        }
+        var v = VOUCHERS[code];
+        if (!v) {
+          state.voucherCode = '';
+          state.voucherOk = false;
+          state.voucherFeedback = 'Kode voucher tidak ditemukan. Coba KALA10, FAJAR25, atau GRATISONGKIR.';
+        } else if (totals.subtotal < v.minSubtotal) {
+          state.voucherCode = '';
+          state.voucherOk = false;
+          state.voucherFeedback = 'Minimal belanja untuk ' + code + ' adalah ' + formatIDR(v.minSubtotal) + '.';
+        } else {
+          state.voucherCode = code;
+          state.voucherOk = true;
+          state.voucherFeedback = 'Voucher ' + code + ' aktif (' + v.label + ').';
+        }
+        renderCartDrawer();
+      };
+
+      document.getElementById('go-shipping-btn').onclick = function () {
+        state.cartStep = 'shipping';
         state.checkoutError = '';
         renderCartDrawer();
       };
@@ -1198,91 +1564,305 @@
       return;
     }
 
-    if (state.cartStep === 'checkout') {
-      titleEl.textContent = 'Rincian Pengiriman';
+    // STEP 2: SHIPPING & COURIER & GIFT WRAP
+    if (state.cartStep === 'shipping') {
+      titleEl.textContent = 'Pengiriman & Kurir';
+      subEl.textContent = 'Langkah 2 dari 3 · Alamat & Layanan Pengiriman';
+
+      var courierHtml = COURIERS.map(function (cr) {
+        var active = state.shipping.courierId === cr.id;
+        var isFree = cr.freeEligible && (totals.subtotal >= FREE_SHIPPING_THRESHOLD || (totals.voucher && totals.voucher.type === 'freeship'));
+        return (
+          '<button type="button" class="select-row-card ' + (active ? 'active' : '') + '" data-courier="' + cr.id + '">' +
+            '<div><div style="font-size:12px;font-weight:600">' + escapeHtml(cr.name) + '</div><div class="meta-text">' + escapeHtml(cr.eta) + '</div></div>' +
+            '<span class="mono-tabular" style="font-size:12px;font-weight:600">' + (isFree ? 'Gratis' : formatIDR(cr.price)) + '</span>' +
+          '</button>'
+        );
+      }).join('');
+
       viewEl.innerHTML =
-        '<form id="checkout-form" class="checkout-form">' +
+        '<form id="shipping-form" class="checkout-form">' +
           (state.checkoutError ? '<div style="padding:10px;border-radius:8px;background:#FEE2E2;color:#991B1B;font-size:12px;">' + escapeHtml(state.checkoutError) + '</div>' : '') +
-          '<div><label class="control-sublabel">Nama Lengkap Penerima</label><input required id="co-name" class="text-input" placeholder="Contoh: Nadira Pratiwi" /></div>' +
-          '<div><label class="control-sublabel">Nomor Telepon / WhatsApp</label><input required id="co-phone" class="text-input mono-tabular" placeholder="0812-xxxx-xxxx" /></div>' +
-          '<div><label class="control-sublabel">Alamat Pengiriman Lengkap</label><textarea required id="co-addr" rows="3" class="text-input" placeholder="Nama jalan, nomor rumah, kecamatan, kota"></textarea></div>' +
-          '<div><label class="control-sublabel">Kode Pos</label><input required id="co-zip" maxlength="5" class="text-input mono-tabular" placeholder="12190" /></div>' +
-          '<div><span class="control-sublabel">Metode Pembayaran</span><div class="payment-grid">' +
-            '<label class="option-card wick-card"><input type="radio" name="paymethod" value="transfer" checked /> Transfer / QRIS</label>' +
-            '<label class="option-card wick-card"><input type="radio" name="paymethod" value="cod" /> Bayar di Tempat (COD)</label>' +
-          '</div></div>' +
+          '<div class="form-2col">' +
+            '<div><label class="control-sublabel">Nama Penerima *</label><input required id="co-name" class="text-input" value="' + escapeHtml(state.shipping.name) + '" placeholder="Nadira Pratiwi" /></div>' +
+            '<div><label class="control-sublabel">WhatsApp *</label><input required id="co-phone" class="text-input mono-tabular" value="' + escapeHtml(state.shipping.phone) + '" placeholder="0812-xxxx-xxxx" /></div>' +
+          '</div>' +
+          '<div class="form-2col">' +
+            '<div><label class="control-sublabel">Email (Untuk Struk)</label><input type="email" id="co-email" class="text-input" value="' + escapeHtml(state.shipping.email) + '" placeholder="nama@email.com" /></div>' +
+            '<div><label class="control-sublabel">Kota / Kecamatan *</label><input required id="co-city" class="text-input" value="' + escapeHtml(state.shipping.city) + '" placeholder="Jakarta Selatan" /></div>' +
+          '</div>' +
+          '<div><label class="control-sublabel">Alamat Pengiriman Lengkap *</label><textarea required id="co-addr" rows="2" class="text-input" placeholder="Nama jalan, nomor rumah, RT/RW, patokan">' + escapeHtml(state.shipping.address) + '</textarea></div>' +
+          '<div><label class="control-sublabel">Kode Pos (5 Digit) *</label><input required id="co-zip" maxlength="5" class="text-input mono-tabular" value="' + escapeHtml(state.shipping.postalCode) + '" placeholder="12190" /></div>' +
+          '<div><span class="control-sublabel">Pilih Kurir Pengiriman</span><div class="courier-list">' + courierHtml + '</div></div>' +
+          '<div class="payment-box">' +
+            '<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;cursor:pointer;">' +
+              '<span><input type="checkbox" id="co-giftwrap" ' + (state.shipping.giftWrap ? 'checked' : '') + ' /> Kotak Kayu Hadiah & Kartu Ucapan</span>' +
+              '<span class="mono-tabular">+' + formatIDR(GIFT_WRAP_PRICE) + '</span>' +
+            '</label>' +
+            (state.shipping.giftWrap
+              ? '<input id="co-giftnote" type="text" class="text-input" value="' + escapeHtml(state.shipping.giftNote) + '" placeholder="Tulis pesan singkat untuk kartu ucapan..." />'
+              : '') +
+          '</div>' +
           '<div class="drawer-footer" style="margin-top:auto;padding:14px 0 0;background:transparent;">' +
-            '<div class="summary-total"><span>Total Pembayaran</span><span class="mono-tabular">' + formatIDR(total) + '</span></div>' +
+            '<div class="summary-total"><span>Total Sementara</span><span class="mono-tabular">' + formatIDR(totals.total) + '</span></div>' +
             '<div style="display:flex;gap:10px;">' +
-              '<button type="button" id="back-cart-btn" class="btn-outline">Kembali</button>' +
-              '<button type="submit" class="btn-accent" style="flex:1">Konfirmasi Pesanan</button>' +
+              '<button type="button" id="back-to-cart-btn" class="btn-outline">Kembali</button>' +
+              '<button type="submit" class="btn-accent" style="flex:1">Pilih Metode Pembayaran →</button>' +
             '</div>' +
           '</div>' +
         '</form>';
 
-      document.getElementById('back-cart-btn').onclick = function () {
+      function syncShippingFields() {
+        state.shipping.name = document.getElementById('co-name').value;
+        state.shipping.phone = document.getElementById('co-phone').value;
+        state.shipping.email = document.getElementById('co-email').value;
+        state.shipping.city = document.getElementById('co-city').value;
+        state.shipping.address = document.getElementById('co-addr').value;
+        state.shipping.postalCode = document.getElementById('co-zip').value.replace(/\D/g, '');
+        var noteEl = document.getElementById('co-giftnote');
+        if (noteEl) state.shipping.giftNote = noteEl.value;
+      }
+
+      viewEl.querySelectorAll('[data-courier]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          syncShippingFields();
+          state.shipping.courierId = btn.dataset.courier;
+          renderCartDrawer();
+        });
+      });
+
+      document.getElementById('co-giftwrap').addEventListener('change', function (e) {
+        syncShippingFields();
+        state.shipping.giftWrap = e.target.checked;
+        renderCartDrawer();
+      });
+
+      document.getElementById('back-to-cart-btn').onclick = function () {
+        syncShippingFields();
         state.cartStep = 'cart';
         renderCartDrawer();
       };
 
-      document.getElementById('checkout-form').onsubmit = function (e) {
+      document.getElementById('shipping-form').onsubmit = function (e) {
         e.preventDefault();
-        var name = document.getElementById('co-name').value.trim();
-        var phone = document.getElementById('co-phone').value.trim();
-        var addr = document.getElementById('co-addr').value.trim();
-        var zip = document.getElementById('co-zip').value.replace(/\D/g, '');
-        var pay = document.querySelector('input[name="paymethod"]:checked').value;
-
-        if (!name || !phone || !addr || zip.length < 5) {
-          state.checkoutError = 'Mohon lengkapi nama, WhatsApp, alamat lengkap, dan kode pos 5 digit.';
+        syncShippingFields();
+        if (!state.shipping.name.trim() || !state.shipping.phone.trim() || !state.shipping.city.trim() || !state.shipping.address.trim() || state.shipping.postalCode.length < 5) {
+          state.checkoutError = 'Mohon lengkapi nama, WhatsApp, kota, alamat lengkap, dan kode pos 5 digit.';
           renderCartDrawer();
           return;
         }
-
-        var orderNum = '#KL-' + Math.floor(1000 + Math.random() * 9000);
-        var order = {
-          orderNumber: orderNum,
-          customerName: name,
-          address: addr,
-          postalCode: zip,
-          paymentMethod: pay,
-          items: state.cart.slice(),
-          total: total,
-        };
-
-        var existingOrders = loadStorage(STORAGE_KEYS.orders, []);
-        saveStorage(STORAGE_KEYS.orders, [order].concat(existingOrders).slice(0, 10));
-
-        state.confirmedOrder = order;
-        state.cart = [];
-        saveStorage(STORAGE_KEYS.cart, []);
-        updateCartBadge();
-        state.cartStep = 'confirmed';
+        state.checkoutError = '';
+        state.payment.qrisSecondsLeft = 900;
+        state.payment.qrisRef = 'QR' + Date.now().toString().slice(-6);
+        state.cartStep = 'payment';
         renderCartDrawer();
       };
       return;
     }
 
-    if (state.cartStep === 'confirmed' && state.confirmedOrder) {
-      var o = state.confirmedOrder;
-      titleEl.textContent = 'Pesanan Dikonfirmasi';
+    // STEP 3: PAYMENT (QRIS, VIRTUAL ACCOUNT, E-WALLET, COD)
+    if (state.cartStep === 'payment') {
+      titleEl.textContent = 'Pembayaran';
+      subEl.textContent = 'Langkah 3 dari 3 · QRIS, Virtual Account, E-Wallet, atau COD';
+
+      var methodCards = [
+        { id: 'qris', title: 'QRIS (Semua E-Wallet & Mobile Banking)', sub: 'GoPay, OVO, DANA, ShopeePay, BCA/Mandiri/BRI' },
+        { id: 'va', title: 'Transfer Bank / Virtual Account', sub: 'BCA, Mandiri, BNI, BRI (Verifikasi Otomatis)' },
+        { id: 'ewallet', title: 'E-Wallet Instan', sub: 'Kirim permintaan bayar ke nomor HP terdaftar' },
+        { id: 'cod', title: 'Bayar di Tempat (COD)', sub: 'Bayar tunai atau QR kurir saat paket tiba' },
+      ];
+
+      var methodSelectorHtml = methodCards.map(function (m) {
+        var active = state.payment.method === m.id;
+        return (
+          '<button type="button" class="select-row-card ' + (active ? 'active' : '') + '" data-pay-method="' + m.id + '">' +
+            '<div><div style="font-size:12px;font-weight:600">' + m.title + '</div><div class="meta-text">' + m.sub + '</div></div>' +
+            '<span class="mono-tabular" style="font-size:12px;">' + (active ? '●' : '○') + '</span>' +
+          '</button>'
+        );
+      }).join('');
+
+      var paymentDetailHtml = '';
+      if (state.payment.method === 'qris') {
+        var mins = String(Math.floor(state.payment.qrisSecondsLeft / 60)).padStart(2, '0');
+        var secs = String(state.payment.qrisSecondsLeft % 60).padStart(2, '0');
+        paymentDetailHtml =
+          '<div class="payment-box">' +
+            '<div class="countdown-bar"><span>Batas Waktu Bayar QRIS</span><strong id="qris-countdown" class="mono-tabular">' + mins + ':' + secs + '</strong></div>' +
+            '<div class="qris-card">' +
+              '<div class="qris-header-row"><span>QRIS · GPN</span><span>KALA ATELIER JKT</span></div>' +
+              '<div style="font-size:11px;color:#57564F;">NMID: <span class="mono-tabular">ID1026098841201</span> · Ref <span class="mono-tabular">' + state.payment.qrisRef + '</span></div>' +
+              buildQrisSvg(state.payment.qrisRef + ':' + totals.total) +
+              '<div style="font-size:12px;font-weight:600;">Total Tagihan: <span class="mono-tabular">' + formatIDR(totals.total) + '</span></div>' +
+              '<div style="font-size:11px;color:#57564F;">Pindai kode di atas melalui BCA Mobile, Livin, GoPay, OVO, DANA, atau ShopeePay.</div>' +
+            '</div>' +
+            '<button type="button" id="confirm-qris-btn" class="btn-accent btn-full">Konfirmasi Pembayaran QRIS (Simulasi Lunas)</button>' +
+          '</div>';
+      } else if (state.payment.method === 'va') {
+        var bank = VA_BANKS.find(function (b) { return b.id === state.payment.bankId; }) || VA_BANKS[0];
+        var phoneDigits = (state.shipping.phone.replace(/\D/g, '') + '0812345678').slice(0, 10);
+        var vaNumber = bank.prefix + ' ' + phoneDigits.slice(0, 4) + ' ' + phoneDigits.slice(4, 10);
+        var bankTabs = VA_BANKS.map(function (b) {
+          return '<button type="button" class="chip-btn ' + (b.id === state.payment.bankId ? 'active' : '') + '" data-va-bank="' + b.id + '">' + b.id.toUpperCase() + '</button>';
+        }).join('');
+
+        paymentDetailHtml =
+          '<div class="payment-box">' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + bankTabs + '</div>' +
+            '<div style="font-size:12px;font-weight:600">' + escapeHtml(bank.name) + '</div>' +
+            '<div class="va-number-box">' +
+              '<span class="mono-tabular" style="font-size:15px;font-weight:600">' + vaNumber + '</span>' +
+              '<button type="button" id="copy-va-btn" class="btn-outline" style="padding:5px 10px;font-size:11px;">Salin VA</button>' +
+            '</div>' +
+            '<div class="summary-line"><span class="meta-text">Nominal Transfer Tepat</span><strong class="mono-tabular">' + formatIDR(totals.total) + '</strong></div>' +
+            '<p class="meta-text">1. Buka Mobile Banking / ATM ' + bank.id.toUpperCase() + '. 2. Pilih menu Virtual Account dan masukkan nomor di atas. 3. Pastikan nama penerima KALA ATELIER.</p>' +
+            '<button type="button" id="confirm-va-btn" class="btn-accent btn-full">Saya Sudah Transfer Virtual Account</button>' +
+          '</div>';
+      } else if (state.payment.method === 'ewallet') {
+        var wallet = EWALLETS.find(function (w) { return w.id === state.payment.ewalletId; }) || EWALLETS[0];
+        var walletTabs = EWALLETS.map(function (w) {
+          return '<button type="button" class="chip-btn ' + (w.id === state.payment.ewalletId ? 'active' : '') + '" data-ewallet="' + w.id + '">' + w.name + '</button>';
+        }).join('');
+
+        paymentDetailHtml =
+          '<div class="payment-box">' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + walletTabs + '</div>' +
+            '<div>' +
+              '<label class="control-sublabel">Nomor HP Terdaftar ' + wallet.name + '</label>' +
+              '<input id="ewallet-phone-input" type="tel" class="text-input mono-tabular" value="' + escapeHtml(state.payment.ewalletPhone || state.shipping.phone) + '" placeholder="0812-xxxx-xxxx" />' +
+            '</div>' +
+            '<div class="summary-line"><span class="meta-text">Tagihan ' + wallet.name + '</span><strong class="mono-tabular">' + formatIDR(totals.total) + '</strong></div>' +
+            '<button type="button" id="confirm-ewallet-btn" class="btn-accent btn-full">Bayar via ' + wallet.name + '</button>' +
+          '</div>';
+      } else {
+        paymentDetailHtml =
+          '<div class="payment-box">' +
+            '<div style="font-size:13px;font-weight:600">Bayar di Tempat (Cash / QR Kurir)</div>' +
+            '<p class="meta-text leading-relaxed">Siapkan nominal pas sebesar <strong class="mono-tabular">' + formatIDR(totals.total) + '</strong> saat kurir tiba di alamat <strong>' + escapeHtml(state.shipping.address) + '</strong>.</p>' +
+            '<button type="button" id="confirm-cod-btn" class="btn-accent btn-full">Konfirmasi Pesanan COD</button>' +
+          '</div>';
+      }
+
       viewEl.innerHTML =
-        '<div class="cart-items-scroll">' +
-          '<div class="card-surface" style="background:var(--surface)">' +
-            '<div class="stock-status">● Pesanan ' + escapeHtml(o.orderNumber) + ' Dikonfirmasi</div>' +
-            '<h3 style="font-family:var(--font-display);font-size:22px;margin-top:6px;">Terima kasih, ' + escapeHtml(o.customerName) + '.</h3>' +
-            '<p class="meta-text mt-1">Batch lilin Anda sedang disiapkan untuk pengiriman ke ' + escapeHtml(o.address) + ' (' + escapeHtml(o.postalCode) + ').</p>' +
+        '<div class="checkout-form">' +
+          '<div class="pay-method-list">' + methodSelectorHtml + '</div>' +
+          paymentDetailHtml +
+          '<div class="drawer-footer" style="margin-top:auto;padding:12px 0 0;background:transparent;">' +
+            '<div class="summary-line"><span class="meta-text">Subtotal + Kirim + Hadiah</span><span class="mono-tabular">' + formatIDR(totals.total) + '</span></div>' +
+            '<button type="button" id="back-to-shipping-btn" class="btn-outline btn-full">← Ubah Alamat atau Kurir</button>' +
           '</div>' +
-          '<div style="display:flex;flex-direction:column;gap:8px;font-size:12px;">' +
-            '<strong>Ringkasan Transaksi</strong>' +
-            o.items.map(function (item) {
-              return '<div class="spec-row"><span>' + escapeHtml(item.title) + ' × ' + item.quantity + '</span><span class="mono-tabular">' + formatIDR(item.unitPrice * item.quantity) + '</span></div>';
-            }).join('') +
-            '<div class="summary-total"><span>Total (' + (o.paymentMethod === 'cod' ? 'COD' : 'Transfer') + ')</span><span class="mono-tabular">' + formatIDR(o.total) + '</span></div>' +
-          '</div>' +
-          '<button type="button" id="finish-order-btn" class="btn-primary btn-full">Selesai & Kembali ke Toko</button>' +
         '</div>';
 
+      viewEl.querySelectorAll('[data-pay-method]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.payment.method = btn.dataset.payMethod;
+          renderCartDrawer();
+        });
+      });
+
+      document.getElementById('back-to-shipping-btn').onclick = function () {
+        state.cartStep = 'shipping';
+        renderCartDrawer();
+      };
+
+      if (state.payment.method === 'qris') {
+        state.qrisTimerId = setInterval(function () {
+          if (state.payment.qrisSecondsLeft > 0) {
+            state.payment.qrisSecondsLeft -= 1;
+            var el = document.getElementById('qris-countdown');
+            if (el) {
+              var m = String(Math.floor(state.payment.qrisSecondsLeft / 60)).padStart(2, '0');
+              var s = String(state.payment.qrisSecondsLeft % 60).padStart(2, '0');
+              el.textContent = m + ':' + s;
+            }
+          }
+        }, 1000);
+
+        document.getElementById('confirm-qris-btn').onclick = function () {
+          finalizeOrder('Lunas', 'QRIS Dinamis (' + state.payment.qrisRef + ')');
+        };
+      } else if (state.payment.method === 'va') {
+        viewEl.querySelectorAll('[data-va-bank]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.payment.bankId = btn.dataset.vaBank;
+            renderCartDrawer();
+          });
+        });
+        document.getElementById('copy-va-btn').onclick = function () {
+          var bank = VA_BANKS.find(function (b) { return b.id === state.payment.bankId; }) || VA_BANKS[0];
+          var phoneDigits = (state.shipping.phone.replace(/\D/g, '') + '0812345678').slice(0, 10);
+          var rawVa = bank.prefix + phoneDigits;
+          if (navigator.clipboard) navigator.clipboard.writeText(rawVa);
+          showToast('Nomor VA ' + rawVa + ' disalin.');
+        };
+        document.getElementById('confirm-va-btn').onclick = function () {
+          var bank = VA_BANKS.find(function (b) { return b.id === state.payment.bankId; }) || VA_BANKS[0];
+          finalizeOrder('Lunas', bank.name);
+        };
+      } else if (state.payment.method === 'ewallet') {
+        viewEl.querySelectorAll('[data-ewallet]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.payment.ewalletId = btn.dataset.ewallet;
+            renderCartDrawer();
+          });
+        });
+        document.getElementById('confirm-ewallet-btn').onclick = function () {
+          var phoneVal = document.getElementById('ewallet-phone-input').value.trim();
+          if (!phoneVal) {
+            showToast('Masukkan nomor HP E-Wallet terlebih dahulu.');
+            return;
+          }
+          state.payment.ewalletPhone = phoneVal;
+          var w = EWALLETS.find(function (item) { return item.id === state.payment.ewalletId; }) || EWALLETS[0];
+          finalizeOrder('Lunas', w.name + ' (' + phoneVal + ')');
+        };
+      } else {
+        document.getElementById('confirm-cod-btn').onclick = function () {
+          finalizeOrder('Bayar di Tempat', 'COD (Tunai / QR Kurir)');
+        };
+      }
+      return;
+    }
+
+    // STEP 4: INVOICE / CONFIRMED RECEIPT
+    if (state.cartStep === 'confirmed' && state.confirmedOrder) {
+      var o = state.confirmedOrder;
+      titleEl.textContent = 'Struk Pembelian Resmi';
+      subEl.textContent = o.orderNumber + ' · ' + o.createdAt;
+
+      viewEl.innerHTML =
+        '<div class="cart-items-scroll">' +
+          buildReceiptPaperHtml(o) +
+          '<div class="receipt-actions-grid no-print">' +
+            '<button type="button" id="download-receipt-btn" class="btn-outline">Unduh Struk</button>' +
+            '<button type="button" id="copy-receipt-btn" class="btn-outline">Salin Struk</button>' +
+            '<button type="button" id="print-receipt-btn" class="btn-outline">Cetak Struk</button>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" class="no-print">' +
+            '<button type="button" id="expand-receipt-btn" class="btn-outline">Perbesar Struk</button>' +
+            '<button type="button" id="track-this-order-btn" class="btn-accent">Lacak Pesanan</button>' +
+          '</div>' +
+          '<button type="button" id="finish-order-btn" class="btn-primary btn-full no-print">Selesai & Kembali ke Toko</button>' +
+        '</div>';
+
+      document.getElementById('download-receipt-btn').onclick = function () {
+        downloadReceiptText(o);
+      };
+      document.getElementById('copy-receipt-btn').onclick = function () {
+        copyReceiptText(o);
+      };
+      document.getElementById('print-receipt-btn').onclick = function () {
+        window.print();
+      };
+      document.getElementById('expand-receipt-btn').onclick = function () {
+        closeCartDrawer();
+        openReceiptModal(o.orderNumber);
+      };
+      document.getElementById('track-this-order-btn').onclick = function () {
+        state.orderSearch = o.orderNumber;
+        closeCartDrawer();
+        openOrdersModal();
+      };
       document.getElementById('finish-order-btn').onclick = function () {
         state.cartStep = 'cart';
         closeCartDrawer();
@@ -1290,7 +1870,229 @@
     }
   }
 
-  // 7. ASSET CATALOG MODAL (32 AI IMAGES)
+  function buildReceiptPaperHtml(o) {
+    var statusLabel = o.paymentStatus === 'Bayar di Tempat' ? 'COD · BAYAR SAAT TERIMA' : 'LUNAS · TERVERIFIKASI';
+    var isCod = o.paymentStatus === 'Bayar di Tempat';
+    var itemsRows = o.items.map(function (item) {
+      return (
+        '<div class="receipt-item-line">' +
+          '<div>' +
+            '<div style="font-weight:600">' + escapeHtml(item.title) + '</div>' +
+            '<div class="meta-text mono-tabular">' + item.quantity + ' × ' + formatIDR(item.unitPrice) + ' · ' + escapeHtml(item.variantLabel) + '</div>' +
+            (item.customSummary ? '<div class="meta-text" style="font-size:11px;">' + escapeHtml(item.customSummary) + '</div>' : '') +
+          '</div>' +
+          '<span class="mono-tabular" style="font-weight:600;white-space:nowrap;">' + formatIDR(item.unitPrice * item.quantity) + '</span>' +
+        '</div>'
+      );
+    }).join('');
+
+    return (
+      '<article class="receipt-paper" aria-label="Struk Pembelian ' + escapeHtml(o.orderNumber) + '">' +
+        '<div class="receipt-header">' +
+          '<div class="receipt-brand">KALA ATELIER</div>' +
+          '<div class="meta-text">Studio Lilin Aromaterapi Sirkadian · Jakarta Selatan</div>' +
+          '<div class="meta-text mono-tabular">WA Studio: +62 811-9400-2026</div>' +
+          '<div class="receipt-status-line mono-tabular ' + (isCod ? 'cod' : '') + '">' + statusLabel + '</div>' +
+        '</div>' +
+        '<div class="receipt-meta-grid">' +
+          '<div><span class="meta-text">No. Struk / Pesanan</span><div class="mono-tabular" style="font-weight:600">' + escapeHtml(o.orderNumber) + '</div></div>' +
+          '<div><span class="meta-text">Tanggal Transaksi</span><div class="mono-tabular">' + escapeHtml(o.createdAt) + '</div></div>' +
+          '<div><span class="meta-text">Penerima</span><div style="font-weight:600">' + escapeHtml(o.customerName) + '</div><div class="meta-text mono-tabular">' + escapeHtml(o.phone) + '</div></div>' +
+          '<div><span class="meta-text">Metode Pembayaran</span><div style="font-weight:600">' + escapeHtml(o.paymentLabel || 'QRIS') + '</div></div>' +
+          '<div style="grid-column:1/-1;"><span class="meta-text">Alamat & Kurir (' + escapeHtml(o.courierName || 'Reguler') + ')</span><div>' + escapeHtml(o.address) + (o.postalCode ? ' (' + escapeHtml(o.postalCode) + ')' : '') + '</div></div>' +
+        '</div>' +
+        '<div class="receipt-items-block">' + itemsRows + '</div>' +
+        '<div class="receipt-totals-block">' +
+          '<div class="receipt-kv"><span class="meta-text">Subtotal Produk</span><span class="mono-tabular">' + formatIDR(o.subtotal) + '</span></div>' +
+          (o.discount > 0 ? '<div class="receipt-kv"><span class="meta-text">Voucher (' + escapeHtml(o.voucherCode) + ')</span><span class="mono-tabular" style="color:#15803D;">−' + formatIDR(o.discount) + '</span></div>' : '') +
+          (o.giftWrapFee > 0 ? '<div class="receipt-kv"><span class="meta-text">Kotak Kayu Hadiah</span><span class="mono-tabular">' + formatIDR(o.giftWrapFee) + '</span></div>' : '') +
+          '<div class="receipt-kv"><span class="meta-text">Ongkos Kirim</span><span class="mono-tabular">' + (o.shippingFee === 0 ? 'Gratis' : formatIDR(o.shippingFee)) + '</span></div>' +
+          (o.giftWrap && o.giftNote ? '<div class="meta-text" style="padding-top:4px;">Kartu Ucapan: "' + escapeHtml(o.giftNote) + '"</div>' : '') +
+          '<div class="receipt-grand-total"><span>TOTAL BAYAR</span><span class="mono-tabular">' + formatIDR(o.total) + '</span></div>' +
+        '</div>' +
+        '<div class="receipt-footer-verify">' +
+          '<div>' +
+            '<div style="font-weight:600;">Bukti Transaksi Sah</div>' +
+            '<p class="meta-text" style="margin-top:2px;">Simpan struk digital ini untuk pelacakan pengiriman & garansi kaca/keramik pecah 100%.</p>' +
+          '</div>' +
+          '<div class="receipt-qr-mini">' + buildQrisSvg('STRUK-' + o.orderNumber + '-' + o.total) + '</div>' +
+        '</div>' +
+      '</article>'
+    );
+  }
+
+  function buildReceiptPlainText(o) {
+    var lines = [
+      '========================================',
+      '              KALA ATELIER              ',
+      '    Studio Lilin Aromaterapi Sirkadian  ',
+      '========================================',
+      'No. Struk   : ' + o.orderNumber,
+      'Tanggal     : ' + o.createdAt,
+      'Status      : ' + (o.paymentStatus || 'Lunas'),
+      'Pembayaran  : ' + (o.paymentLabel || '-'),
+      'Penerima    : ' + o.customerName + ' (' + o.phone + ')',
+      'Alamat      : ' + o.address + (o.postalCode ? ' ' + o.postalCode : ''),
+      'Kurir       : ' + (o.courierName || 'Reguler'),
+      '----------------------------------------',
+      'RINCIAN ITEM:',
+    ];
+    o.items.forEach(function (item) {
+      lines.push('- ' + item.title + ' (' + item.variantLabel + ')');
+      lines.push('  ' + item.quantity + ' x ' + formatIDR(item.unitPrice) + ' = ' + formatIDR(item.unitPrice * item.quantity));
+    });
+    lines.push('----------------------------------------');
+    lines.push('Subtotal    : ' + formatIDR(o.subtotal));
+    if (o.discount > 0) lines.push('Voucher     : -' + formatIDR(o.discount) + ' (' + o.voucherCode + ')');
+    if (o.giftWrapFee > 0) lines.push('Kemasan Kado: ' + formatIDR(o.giftWrapFee));
+    lines.push('Ongkir      : ' + (o.shippingFee === 0 ? 'Gratis' : formatIDR(o.shippingFee)));
+    lines.push('TOTAL BAYAR : ' + formatIDR(o.total));
+    lines.push('========================================');
+    lines.push('Terima kasih telah merawat ritme hari bersama KALA.');
+    return lines.join('\n');
+  }
+
+  function copyReceiptText(o) {
+    var text = buildReceiptPlainText(o);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast('Teks struk ' + o.orderNumber + ' berhasil disalin.');
+      });
+    } else {
+      showToast('Gunakan tombol Unduh Struk atau Cetak Struk.');
+    }
+  }
+
+  function downloadReceiptText(o) {
+    var text = buildReceiptPlainText(o);
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'Struk-KALA-' + o.orderNumber.replace(/[^a-zA-Z0-9-]/g, '') + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    showToast('Struk ' + o.orderNumber + ' diunduh.');
+  }
+
+  function openReceiptModal(orderNumber) {
+    var order = state.orders.find(function (o) { return o.orderNumber === orderNumber; }) || state.orders[0];
+    if (!order) return;
+
+    var bodyEl = document.getElementById('receipt-modal-body');
+    bodyEl.innerHTML =
+      buildReceiptPaperHtml(order) +
+      '<div class="receipt-actions-grid no-print">' +
+        '<button type="button" id="modal-download-receipt-btn" class="btn-outline">Unduh Struk (.txt)</button>' +
+        '<button type="button" id="modal-copy-receipt-btn" class="btn-outline">Salin Struk</button>' +
+        '<button type="button" id="modal-print-receipt-btn" class="btn-accent">Cetak Struk</button>' +
+      '</div>' +
+      '<button type="button" id="modal-receipt-to-orders-btn" class="btn-primary btn-full no-print">Lacak Status Pengiriman</button>';
+
+    document.getElementById('modal-download-receipt-btn').onclick = function () {
+      downloadReceiptText(order);
+    };
+    document.getElementById('modal-copy-receipt-btn').onclick = function () {
+      copyReceiptText(order);
+    };
+    document.getElementById('modal-print-receipt-btn').onclick = function () {
+      window.print();
+    };
+    document.getElementById('modal-receipt-to-orders-btn').onclick = function () {
+      state.orderSearch = order.orderNumber;
+      closeReceiptModal();
+      openOrdersModal();
+    };
+
+    document.getElementById('receipt-modal').classList.remove('hidden');
+  }
+
+  function closeReceiptModal() {
+    document.getElementById('receipt-modal').classList.add('hidden');
+  }
+
+  // 7. ORDER TRACKING & HISTORY MODAL
+  function openOrdersModal() {
+    document.getElementById('order-lookup-input').value = state.orderSearch;
+    renderOrdersList();
+    document.getElementById('orders-modal').classList.remove('hidden');
+  }
+
+  function closeOrdersModal() {
+    document.getElementById('orders-modal').classList.add('hidden');
+  }
+
+  function renderOrdersList() {
+    var q = state.orderSearch.trim().toLowerCase();
+    var filtered = state.orders.filter(function (o) {
+      return !q || o.orderNumber.toLowerCase().indexOf(q) !== -1 || o.customerName.toLowerCase().indexOf(q) !== -1;
+    });
+
+    var listEl = document.getElementById('orders-list');
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div class="empty-box"><p class="empty-title">Nomor pesanan tidak ditemukan.</p><p class="meta-text">Periksa kembali kode pesanan Anda (contoh: #KL-1024).</p></div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(function (o) {
+      var stageIdx = typeof o.stageIndex === 'number' ? o.stageIndex : 0;
+      var stepsHtml = TRACK_STAGES.map(function (label, idx) {
+        return '<div class="track-step ' + (idx <= stageIdx ? 'done' : '') + '">' + (idx + 1) + '. ' + label + '</div>';
+      }).join('');
+
+      var itemsSummary = o.items.map(function (i) { return i.title + ' × ' + i.quantity; }).join(', ');
+
+      return (
+        '<div class="order-track-card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">' +
+            '<div>' +
+              '<div class="mono-tabular" style="font-size:14px;font-weight:600">' + escapeHtml(o.orderNumber) + ' · <span style="color:var(--accent)">' + escapeHtml(o.paymentStatus || 'Lunas') + '</span></div>' +
+              '<div class="meta-text mt-1">' + escapeHtml(o.customerName) + ' · ' + escapeHtml(o.createdAt) + ' · ' + escapeHtml(o.courierName || 'Reguler') + '</div>' +
+            '</div>' +
+            '<span class="mono-tabular" style="font-size:15px;font-weight:600">' + formatIDR(o.total) + '</span>' +
+          '</div>' +
+          '<div style="font-size:12px;color:var(--text-muted)">' + escapeHtml(itemsSummary) + '</div>' +
+          '<div class="track-steps">' + stepsHtml + '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+            '<span class="meta-text">' + escapeHtml(o.paymentLabel || '') + '</span>' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn-primary" style="padding:6px 12px;font-size:11px;" data-view-receipt="' + escapeHtml(o.orderNumber) + '">Lihat Struk</button>' +
+              (stageIdx < 3
+                ? '<button type="button" class="btn-outline" style="padding:6px 12px;font-size:11px;" data-advance-order="' + escapeHtml(o.orderNumber) + '">Simulasi Tahap Berikutnya →</button>'
+                : '<span class="stock-status">Paket Telah Diterima</span>') +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    listEl.querySelectorAll('[data-view-receipt]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var num = btn.dataset.viewReceipt;
+        closeOrdersModal();
+        openReceiptModal(num);
+      });
+    });
+
+    listEl.querySelectorAll('[data-advance-order]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var num = btn.dataset.advanceOrder;
+        state.orders = state.orders.map(function (o) {
+          if (o.orderNumber === num) {
+            return Object.assign({}, o, { stageIndex: Math.min(3, (o.stageIndex || 0) + 1) });
+          }
+          return o;
+        });
+        saveStorage(STORAGE_KEYS.orders, state.orders);
+        renderOrdersList();
+        showToast('Status pengiriman ' + num + ' diperbarui.');
+      });
+    });
+  }
+
+  // 8. ASSET CATALOG MODAL (32 AI IMAGES)
   function openAssetModal() {
     renderAssetModal();
     document.getElementById('asset-modal').classList.remove('hidden');
@@ -1355,7 +2157,7 @@
     attachFallbackImages(listEl);
   }
 
-  // INITIALIZE EVENT LISTENERS & FIRST RENDER
+  // INITIALIZE
   function init() {
     renderHero();
     renderCollectionFilters();
@@ -1365,23 +2167,30 @@
     updateCartBadge();
     attachFallbackImages(document);
 
-    // Search
     var searchEl = document.getElementById('collection-search');
     searchEl.addEventListener('input', function () {
       state.searchQuery = searchEl.value;
       renderCollectionGrid();
     });
 
+    var sortEl = document.getElementById('collection-sort');
+    sortEl.addEventListener('change', function () {
+      state.sortBy = sortEl.value;
+      renderCollectionGrid();
+    });
+
     document.getElementById('reset-filters-btn').addEventListener('click', function () {
       state.filterPhase = 'all';
       state.filterFamily = 'all';
+      state.onlyWishlist = false;
       state.searchQuery = '';
+      state.sortBy = 'featured';
       searchEl.value = '';
+      sortEl.value = 'featured';
       renderCollectionFilters();
       renderCollectionGrid();
     });
 
-    // Engraving input
     var engravingEl = document.getElementById('engraving-input');
     engravingEl.addEventListener('input', function () {
       var cleaned = engravingEl.value.replace(/[^a-zA-Z0-9 .&'-]/g, '').slice(0, 24);
@@ -1390,7 +2199,6 @@
       document.getElementById('custom-engraving-preview').textContent = cleaned.trim() || 'TANPA UKIRAN';
     });
 
-    // Burn Log Form
     document.getElementById('burn-log-form').addEventListener('submit', function (e) {
       e.preventDefault();
       var noteEl = document.getElementById('log-note-input');
@@ -1418,7 +2226,6 @@
       showToast('Catatan sesi pembakaran disimpan.');
     });
 
-    // Mobile Nav Toggle
     var mobileBtn = document.getElementById('mobile-menu-toggle');
     var mobileNav = document.getElementById('mobile-nav');
     mobileBtn.addEventListener('click', function () {
@@ -1432,7 +2239,34 @@
       });
     });
 
-    // Cart Drawer Triggers
+    // Orders modal triggers
+    document.getElementById('nav-track-order').addEventListener('click', function (e) {
+      e.preventDefault();
+      openOrdersModal();
+    });
+    document.getElementById('mobile-track-order').addEventListener('click', function (e) {
+      e.preventDefault();
+      mobileNav.classList.add('hidden');
+      openOrdersModal();
+    });
+    document.getElementById('footer-orders-btn').addEventListener('click', openOrdersModal);
+    document.getElementById('orders-close-btn').addEventListener('click', closeOrdersModal);
+    document.getElementById('orders-modal').addEventListener('click', function (e) {
+      if (e.target.id === 'orders-modal') closeOrdersModal();
+    });
+    document.getElementById('order-lookup-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      state.orderSearch = document.getElementById('order-lookup-input').value;
+      renderOrdersList();
+    });
+
+    // Receipt Modal triggers
+    document.getElementById('receipt-close-btn').addEventListener('click', closeReceiptModal);
+    document.getElementById('receipt-modal').addEventListener('click', function (e) {
+      if (e.target.id === 'receipt-modal') closeReceiptModal();
+    });
+
+    // Cart triggers
     document.getElementById('open-cart-btn').addEventListener('click', openCartDrawer);
     document.getElementById('close-cart-btn').addEventListener('click', closeCartDrawer);
     document.getElementById('toast-open-cart').addEventListener('click', function () {
@@ -1443,24 +2277,25 @@
       if (e.target.id === 'cart-backdrop') closeCartDrawer();
     });
 
-    // PDP Modal Triggers
+    // PDP Modal triggers
     document.getElementById('pdp-close-btn').addEventListener('click', closePdpModal);
     document.getElementById('pdp-modal').addEventListener('click', function (e) {
       if (e.target.id === 'pdp-modal') closePdpModal();
     });
 
-    // Asset Catalog Modal Triggers
+    // Asset Modal triggers
     document.getElementById('open-asset-catalog-btn').addEventListener('click', openAssetModal);
     document.getElementById('asset-close-btn').addEventListener('click', closeAssetModal);
     document.getElementById('asset-modal').addEventListener('click', function (e) {
       if (e.target.id === 'asset-modal') closeAssetModal();
     });
 
-    // Escape closes modals/drawers
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         closePdpModal();
         closeAssetModal();
+        closeOrdersModal();
+        closeReceiptModal();
         closeCartDrawer();
       }
     });

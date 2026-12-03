@@ -6,12 +6,12 @@
     <title>KALA — Lilin Aromaterapi Sirkadian</title>
     <meta
       name="description"
-      content="Toko web lilin aromaterapi sirkadian dengan 12 komposisi kurasi, peracik lilin kustom, jurnal waktu bakar 4 jam, dan 32 aset gambar AI."
+      content="Toko web lilin aromaterapi sirkadian dengan 12 komposisi kurasi, peracik lilin kustom, jurnal waktu bakar 4 jam, wishlist, ulasan, QRIS, Virtual Account, dan pelacakan pesanan."
     />
     <meta property="og:title" content="KALA — Lilin Aromaterapi Sirkadian" />
     <meta
       property="og:description"
-      content="Toko web lilin aromaterapi sirkadian dengan 12 komposisi kurasi, peracik lilin kustom, jurnal waktu bakar 4 jam, dan 32 aset gambar AI."
+      content="Toko web lilin aromaterapi sirkadian dengan 12 komposisi kurasi, peracik lilin kustom, jurnal waktu bakar 4 jam, pembayaran QRIS/VA/E-Wallet, dan pelacakan pesanan."
     />
     <meta property="og:type" content="website" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -33,7 +33,7 @@
           <a href="#koleksi">Koleksi</a>
           <a href="#atelier-studio">Racik Kustom</a>
           <a href="#jurnal-bakar">Jurnal Bakar</a>
-          <a href="#tentang-tuang">Atelier</a>
+          <a href="#lacak-pesanan" id="nav-track-order">Lacak Pesanan</a>
         </nav>
 
         <div class="header-actions">
@@ -67,7 +67,7 @@
         <a href="#koleksi">Koleksi</a>
         <a href="#atelier-studio">Racik Kustom</a>
         <a href="#jurnal-bakar">Jurnal Bakar</a>
-        <a href="#tentang-tuang">Atelier</a>
+        <a href="#lacak-pesanan" id="mobile-track-order">Lacak Pesanan</a>
       </nav>
     </header>
 
@@ -145,18 +145,18 @@
               <p class="kpi-desc">Pembakaran lambat dengan kolam lelehan merata</p>
             </div>
             <div>
-              <p class="mono-tabular kpi-value">Minyak Murni</p>
-              <p class="kpi-desc">Ekstrak botani Nusantara & resin tanpa ftalat</p>
+              <p class="mono-tabular kpi-value">QRIS & VA Instan</p>
+              <p class="kpi-desc">Pembayaran QRIS dinamis, Virtual Account, E-Wallet, & COD</p>
             </div>
             <div>
-              <p class="mono-tabular kpi-value">Wadah Ulang</p>
-              <p class="kpi-desc">Keramik stoneware & batu alam siap isi ulang</p>
+              <p class="mono-tabular kpi-value">Gratis Ongkir</p>
+              <p class="kpi-desc">Pengiriman terlindungi gratis untuk belanja ≥ Rp 500.000</p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 3. KOLEKSI KURASI (12 PRODUK) -->
+      <!-- 3. KOLEKSI KURASI (12 PRODUK + WISHLIST + SORT) -->
       <section id="koleksi" class="section-border">
         <div class="container section-pad">
           <div class="collection-header">
@@ -165,26 +165,33 @@
               <h2 class="section-title">Dua belas komposisi untuk empat ritme hari.</h2>
             </div>
 
-            <div class="search-box">
-              <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.3-4.3" />
-              </svg>
-              <input
-                type="search"
-                id="collection-search"
-                placeholder="Cari nama atau bahan aroma..."
-                aria-label="Cari produk lilin"
-              />
+            <div class="collection-controls-right">
+              <div class="search-box">
+                <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                <input
+                  type="search"
+                  id="collection-search"
+                  placeholder="Cari nama atau bahan aroma..."
+                  aria-label="Cari produk lilin"
+                />
+              </div>
+
+              <select id="collection-sort" class="sort-select" aria-label="Urutkan produk">
+                <option value="featured">Urutan Kurasi</option>
+                <option value="price-asc">Harga Terendah</option>
+                <option value="price-desc">Harga Tertinggi</option>
+                <option value="rating-desc">Rating Tertinggi</option>
+              </select>
             </div>
           </div>
 
           <div class="filter-toolbar">
             <div class="phase-tablist" role="tablist" aria-label="Saring berdasarkan fase waktu" id="collection-phase-filters"></div>
 
-            <div class="family-filters" id="collection-family-filters">
-              <span class="meta-text">Keluarga:</span>
-            </div>
+            <div class="family-filters" id="collection-family-filters"></div>
           </div>
 
           <div id="collection-grid" class="product-grid"></div>
@@ -353,13 +360,16 @@
         <div>
           <span class="brand-wordmark footer-brand">KALA</span>
           <p class="meta-text mt-1">
-            Studio Lilin Aromaterapi Sirkadian · Dituang manual dalam batch kecil di Jakarta.
+            Studio Lilin Aromaterapi Sirkadian · Pembayaran QRIS, Virtual Account, E-Wallet, & COD.
           </p>
         </div>
 
         <div class="footer-links">
           <a href="#koleksi">Koleksi</a>
           <a href="#atelier-studio">Racik Kustom</a>
+          <button type="button" id="footer-orders-btn" class="btn-link-muted">
+            Riwayat & Lacak Pesanan
+          </button>
           <button type="button" id="open-asset-catalog-btn" class="btn-link-accent">
             Katalog 32 Gambar AI & Prompt (GitHub)
           </button>
@@ -368,7 +378,7 @@
       </div>
     </footer>
 
-    <!-- MODAL DETAIL PRODUK & SCRUBBER 4 JAM -->
+    <!-- MODAL DETAIL PRODUK, SCRUBBER 4 JAM & ULASAN -->
     <div id="pdp-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pdp-title">
       <div class="modal-dialog pdp-dialog">
         <button type="button" id="pdp-close-btn" class="modal-close-btn" aria-label="Tutup detail produk">✕</button>
@@ -395,10 +405,13 @@
               </div>
 
               <div class="pdp-cta-row">
-                <span id="pdp-stock-label" class="stock-status">● Tersedia · Siap Kirim</span>
-                <button type="button" id="pdp-add-btn" class="btn-accent">
-                  Tambah ke Tas Belanja
-                </button>
+                <span id="pdp-stock-label" class="stock-status">Tersedia · Siap Kirim</span>
+                <div class="pdp-cta-btns">
+                  <button type="button" id="pdp-wishlist-btn" class="btn-outline">Simpan</button>
+                  <button type="button" id="pdp-add-btn" class="btn-accent">
+                    Tambah ke Tas Belanja
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -432,8 +445,69 @@
               <div id="scrubber-bars" class="scrubber-bars"></div>
               <div id="scrubber-telemetry" class="telemetry-grid"></div>
             </div>
+
+            <div class="pdp-reviews-box">
+              <div class="scrubber-header">
+                <h3 class="control-heading" style="margin-bottom:0">Ulasan Pembeli</h3>
+                <span id="pdp-rating-summary" class="mono-tabular meta-text"></span>
+              </div>
+              <div id="pdp-reviews-list" class="reviews-list"></div>
+              <form id="pdp-review-form" class="review-form">
+                <div class="form-2col">
+                  <input id="review-author" type="text" required placeholder="Nama Anda" class="text-input" />
+                  <select id="review-stars" class="text-input">
+                    <option value="5">★★★★★ (5/5) Sangat Puas</option>
+                    <option value="4">★★★★☆ (4/5) Bagus</option>
+                    <option value="3">★★★☆☆ (3/5) Cukup</option>
+                  </select>
+                </div>
+                <div class="log-input-row">
+                  <input id="review-comment" type="text" required placeholder="Tulis pengalaman aroma & pembakaran Anda..." class="text-input" />
+                  <button type="submit" class="btn-primary">Kirim</button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- MODAL LACAK & RIWAYAT PESANAN -->
+    <div id="orders-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="orders-modal-title">
+      <div class="modal-dialog asset-dialog">
+        <div class="asset-modal-head">
+          <div>
+            <h2 id="orders-modal-title" class="section-title-sm">Lacak & Riwayat Pesanan</h2>
+            <p class="meta-text mt-1">
+              Masukkan nomor pesanan (contoh: <code>#KL-1024</code>) atau pantau riwayat transaksi tersimpan Anda.
+            </p>
+          </div>
+          <button type="button" id="orders-close-btn" class="modal-close-btn static-close" aria-label="Tutup lacak pesanan">✕</button>
+        </div>
+
+        <form id="order-lookup-form" class="order-lookup-bar">
+          <input id="order-lookup-input" type="text" placeholder="Cari nomor pesanan, mis. #KL-4821..." class="text-input mono-tabular" />
+          <button type="submit" class="btn-primary">Lacak</button>
+        </form>
+
+        <div id="orders-list" class="asset-list"></div>
+      </div>
+    </div>
+
+    <!-- MODAL STRUK PEMBELIAN DIGITAL -->
+    <div id="receipt-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
+      <div class="modal-dialog receipt-dialog">
+        <div class="asset-modal-head no-print">
+          <div>
+            <h2 id="receipt-modal-title" class="section-title-sm">Struk Pembelian Digital</h2>
+            <p class="meta-text mt-1">
+              Bukti transaksi resmi KALA Atelier. Dapat disalin, diunduh, atau dicetak.
+            </p>
+          </div>
+          <button type="button" id="receipt-close-btn" class="modal-close-btn static-close" aria-label="Tutup struk pembelian">✕</button>
+        </div>
+
+        <div id="receipt-modal-body" class="receipt-modal-body"></div>
       </div>
     </div>
 
@@ -455,11 +529,14 @@
       </div>
     </div>
 
-    <!-- DRAWER TAS BELANJA & CHECKOUT -->
-    <div id="cart-backdrop" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="Tas Belanja KALA">
+    <!-- DRAWER TAS BELANJA & CHECKOUT LENGKAP (KERANJANG -> PENGIRIMAN -> PEMBAYARAN QRIS/VA/EWALLET -> STRUK) -->
+    <div id="cart-backdrop" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="Tas Belanja & Checkout KALA">
       <aside class="cart-drawer">
         <div class="drawer-head">
-          <h2 id="cart-drawer-title" class="drawer-title">Tas Belanja</h2>
+          <div>
+            <h2 id="cart-drawer-title" class="drawer-title">Tas Belanja</h2>
+            <p id="cart-step-subtitle" class="meta-text"></p>
+          </div>
           <button type="button" id="close-cart-btn" class="modal-close-btn static-close" aria-label="Tutup tas belanja">✕</button>
         </div>
 
